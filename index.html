@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Debug Your Dread - Score Board</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Poppins,sans-serif;
+}
+
+body{
+background:#050816;
+color:white;
+padding:30px;
+}
+
+h1{
+text-align:center;
+font-size:40px;
+color:#00eaff;
+text-shadow:0 0 20px cyan;
+}
+
+.subtitle{
+text-align:center;
+margin-bottom:30px;
+color:#ccc;
+}
+
+.controls{
+display:flex;
+justify-content:space-between;
+flex-wrap:wrap;
+margin-bottom:20px;
+gap:15px;
+}
+
+input[type=text]{
+padding:10px;
+width:250px;
+border:none;
+border-radius:8px;
+}
+
+button{
+padding:10px 20px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:#00d9ff;
+font-weight:bold;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+background:#10192e;
+overflow:hidden;
+border-radius:10px;
+}
+
+th{
+background:#00bcd4;
+color:black;
+padding:15px;
+}
+
+td{
+padding:12px;
+text-align:center;
+border-bottom:1px solid #222;
+}
+
+tr:hover{
+background:#1d2c48;
+}
+
+input[type=number]{
+width:70px;
+padding:6px;
+text-align:center;
+border-radius:5px;
+border:none;
+}
+
+.rank{
+font-weight:bold;
+font-size:18px;
+color:#ffd700;
+}
+
+.progress{
+height:15px;
+background:#333;
+border-radius:10px;
+overflow:hidden;
+}
+
+.bar{
+height:100%;
+background:linear-gradient(90deg,#00ff99,#00ccff);
+width:0%;
+}
+
+.footer{
+margin-top:25px;
+display:flex;
+justify-content:center;
+gap:20px;
+flex-wrap:wrap;
+}
+
+@media(max-width:900px){
+
+table{
+font-size:12px;
+}
+
+input[type=number]{
+width:55px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>DEBUG YOUR DREAD</h1>
+
+<div class="subtitle">
+Live Tech Fest Score Management System
+</div>
+
+<div class="controls">
+
+<input
+type="text"
+id="search"
+placeholder="Search Team..."
+onkeyup="searchTeam()">
+
+<div>
+
+<button onclick="resetScores()">
+Reset
+</button>
+
+<button onclick="exportData()">
+Export JSON
+</button>
+
+</div>
+
+</div>
+
+<table id="scoreTable">
+
+<thead>
+
+<tr>
+
+<th>Rank</th>
+
+<th>Team</th>
+
+<th>WEB WIZARDS<br>(90)</th>
+
+<th>Bug Among Us<br>(10)</th>
+
+<th>DECODE THE LEGEND<br>(100)</th>
+
+<th>BRAIN HUNT<br>(200)</th>
+
+<th>Total /400</th>
+
+<th>Progress</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+</tbody>
+
+</table>
+
+<script>
+
+const rounds=[
+{name:"WEB WIZARDS",max:90},
+{name:"Bug Among Us",max:10},
+{name:"DECODE THE LEGEND",max:100},
+{name:"BRAIN HUNT",max:200}
+];
+
+let teams=[];
+
+for(let i=1;i<=10;i++){
+
+teams.push({
+
+team:"Group "+i,
+
+scores:[0,0,0,0],
+
+total:0
+
+});
+
+}
+
+function calculate(team){
+
+team.total=team.scores.reduce((a,b)=>a+b);
+
+}
+
+function render(){
+
+teams.forEach(calculate);
+
+teams.sort((a,b)=>b.total-a.total);
+
+const tbody=document.querySelector("tbody");
+
+tbody.innerHTML="";
+
+teams.forEach((team,index)=>{
+
+let row=document.createElement("tr");
+
+let html=`
+
+<td class="rank">${index+1}</td>
+
+<td contenteditable="true"
+oninput="rename(${index},this.innerText)">
+${team.team}
+</td>
+
+`;
+
+rounds.forEach((r,i)=>{
+
+html+=`
+
+<td>
+
+<input
+
+type="number"
+
+min="0"
+
+max="${r.max}"
+
+value="${team.scores[i]}"
+
+onchange="updateScore(${index},${i},this.value,${r.max})">
+
+</td>
+
+`;
+
+});
+
+html+=`
+
+<td><b>${team.total}</b></td>
+
+<td>
+
+<div class="progress">
+
+<div class="bar"
+
+style="width:${team.total/400*100}%">
+
+</div>
+
+</div>
+
+</td>
+
+`;
+
+row.innerHTML=html;
+
+tbody.appendChild(row);
+
+});
+
+}
+
+function rename(index,name){
+
+teams[index].team=name;
+
+}
+
+function updateScore(teamIndex,roundIndex,value,max){
+
+value=parseInt(value)||0;
+
+if(value>max){
+
+alert("Maximum score is "+max);
+
+value=max;
+
+}
+
+teams[teamIndex].scores[roundIndex]=value;
+
+render();
+
+}
+
+function searchTeam(){
+
+let filter=document.getElementById("search").value.toUpperCase();
+
+let rows=document.querySelectorAll("tbody tr");
+
+rows.forEach(row=>{
+
+let team=row.cells[1].innerText.toUpperCase();
+
+row.style.display=team.includes(filter)?"":"none";
+
+});
+
+}
+
+function resetScores(){
+
+if(confirm("Reset all scores?")){
+
+teams.forEach(t=>{
+
+t.scores=[0,0,0,0];
+
+});
+
+render();
+
+}
+
+}
+
+function exportData(){
+
+let data=JSON.stringify(teams,null,2);
+
+let blob=new Blob([data],{type:"application/json"});
+
+let url=URL.createObjectURL(blob);
+
+let a=document.createElement("a");
+
+a.href=url;
+
+a.download="DebugYourDreadScores.json";
+
+a.click();
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
